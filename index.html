@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pinza — Ideas that stick</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f4f4}
+
+/* HEADER */
+header{
+  display:flex;align-items:center;
+  padding:12px 20px;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.1);
+  position:sticky;top:0;z-index:10
+}
+.logo{width:40px;height:40px;margin-right:10px}
+header h1{margin:0;font-size:22px}
+
+/* LOGIN */
+.login{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.login-box{
+  background:#fff;
+  padding:30px;
+  border-radius:12px;
+  width:300px;
+  text-align:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.15)
+}
+.login-box input{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+}
+.login-box button{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  background:#7F00FF;
+  color:#fff;border:none;border-radius:6px;
+  cursor:pointer
+}
+
+/* ADD PIN */
+.add-box{
+  margin-left:auto;
+  display:flex;
+  gap:6px
+}
+.add-box input[type=text]{padding:6px}
+.add-box input[type=file]{display:none}
+.add-box label{
+  background:#ddd;
+  padding:6px 10px;
+  border-radius:6px;
+  cursor:pointer
+}
+.add-box button{
+  background:#7F00FF;
+  color:#fff;border:none;
+  padding:6px 12px;
+  border-radius:6px
+}
+
+/* GRID */
+.grid{
+  column-count:4;
+  column-gap:15px;
+  padding:20px
+}
+@media(max-width:1000px){.grid{column-count:3}}
+@media(max-width:700px){.grid{column-count:2}}
+@media(max-width:400px){.grid{column-count:1}}
+
+.card{
+  background:#fff;
+  margin-bottom:15px;
+  border-radius:12px;
+  overflow:hidden;
+  break-inside:avoid;
+  box-shadow:0 4px 10px rgba(0,0,0,.1)
+}
+.card img{width:100%}
+.card p{padding:10px;margin:0}
+
+/* PROFILE */
+.profile{
+  padding:20px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  gap:15px
+}
+.profile img{
+  width:60px;height:60px;
+  border-radius:50%;
+  object-fit:cover
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login" id="loginPage">
+  <div class="login-box">
+    <h2>Pinza</h2>
+    <input id="name" placeholder="Ism">
+    <input id="surname" placeholder="Familiya">
+    <input type="file" id="avatar">
+    <button onclick="startApp()">Akkaunt ochish</button>
+    <button onclick="googleLogin()">Google bilan kirish</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+<header>
+  <!-- LOGO -->
+  <svg class="logo" viewBox="0 0 100 100">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7F00FF"/>
+        <stop offset="100%" stop-color="#00C6FF"/>
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="48" fill="url(#g)"/>
+    <path d="M50 18 L60 45 L50 42 L40 45 Z" fill="#fff"/>
+  </svg>
+  <h1>Pinza</h1>
+
+  <div class="add-box">
+    <label for="pinFile">📂</label>
+    <input type="file" id="pinFile" accept="image/*">
+    <input type="text" id="pinText" placeholder="Ma'lumot...">
+    <button onclick="addPin()">Add</button>
+  </div>
+</header>
+
+<div class="profile">
+  <img id="userAvatar">
+  <div>
+    <b id="userName"></b>
+  </div>
+</div>
+
+<div class="grid" id="grid">
+  <!-- DEMO PINS -->
+  <div class="card">
+    <img src="https://picsum.photos/400/520?1">
+    <p>Minimal design inspiration</p>
+  </div>
+  <div class="card">
+    <img src="https://picsum.photos/400/600?2">
+    <p>Nature color harmony</p>
+  </div>
+  <div class="card">
+    <img src="https://picsum.photos/400/480?3">
+    <p>Creative dev workspace</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+function startApp(){
+  const name=document.getElementById("name").value;
+  const surname=document.getElementById("surname").value;
+  const file=document.getElementById("avatar").files[0];
+
+  if(!name||!surname){alert("Ism va familiya kerak");return;}
+
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("userName").innerText=name+" "+surname;
+
+  if(file){
+    const r=new FileReader();
+    r.onload=e=>document.getElementById("userAvatar").src=e.target.result;
+    r.readAsDataURL(file);
+  }
+}
+
+function addPin(){
+  const file=document.getElementById("pinFile").files[0];
+  const text=document.getElementById("pinText").value;
+  if(!file)return alert("Rasm tanla");
+
+  const r=new FileReader();
+  r.onload=e=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<img src="${e.target.result}"><p>${text||"No info"}</p>`;
+    document.getElementById("grid").prepend(card);
+  };
+  r.readAsDataURL(file);
+
+  document.getElementById("pinFile").value="";
+  document.getElementById("pinText").value="";
+}
+
+/* GOOGLE LOGIN (Firebase bilan ishlaydi) */
+function googleLogin(){
+  alert("Google login Firebase orqali ulanadi (keyingi bosqich)");
+}
+</script>
+
+</body>
+</html>
